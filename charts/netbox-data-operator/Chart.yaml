@@ -1,0 +1,6 @@
+apiVersion: v2
+name: netbox-data-operator
+description: Sync Kubernetes physical nodes to NetBox cluster associations
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

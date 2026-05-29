@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: netbox
+      POSTGRES_USER: netbox
+      POSTGRES_PASSWORD: netbox
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U netbox -d netbox"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  netbox:
+    image: netboxcommunity/netbox:v4.2.4
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      # Required: at least 50 characters (shorter values prevent Django from loading).
+      SECRET_KEY: "integration-test-secret-key-not-for-production-use-only-0123456789"
+      SUPERUSER_API_TOKEN: integration-test-token
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: netbox
+      DB_USER: netbox
+      DB_PASSWORD: netbox
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_CACHE_HOST: redis
+      REDIS_CACHE_PORT: "6379"
+      ALLOWED_HOSTS: "*"
+      CORS_ORIGIN_ALLOW_ALL: "true"
+      # Allow more time for first-run migrations on slow CI hosts.
+      DB_WAIT_TIMEOUT: "120"
+    ports:
+      - "127.0.0.1:8000:8080"
+    healthcheck:
+      # /api/status/ requires a token; /login/ is sufficient for readiness.
+      test: ["CMD", "curl", "-f", "http://localhost:8080/login/"]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 120s

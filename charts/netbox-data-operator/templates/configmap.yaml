@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "netbox-data-operator.fullname" . }}
+  labels:
+    {{- include "netbox-data-operator.labels" . | nindent 4 }}
+data:
+  config.yaml: |
+    netbox:
+      url: {{ .Values.netbox.url | quote }}
+      tokenEnv: NETBOX_TOKEN
+      insecureSkipTLSVerify: {{ .Values.netbox.insecureSkipTLSVerify }}
+    sync:
+      interval: {{ .Values.sync.interval | quote }}
+    cluster:
+      nameOverride: {{ .Values.cluster.nameOverride | quote }}
+      nameFromNodeLabel: {{ .Values.cluster.nameFromNodeLabel | quote }}
+      expectedUID: {{ .Values.cluster.expectedUID | quote }}
+      type: {{ .Values.cluster.type | quote }}
+      group: {{ .Values.cluster.group | quote }}
+      scope: {{ .Values.cluster.scope | quote }}
+      description: {{ .Values.cluster.description | quote }}
+    deviceLookup:
+      match: {{ .Values.deviceLookup.match | quote }}
+      fields:
+        {{- range .Values.deviceLookup.fields }}
+        - source: {{ .source | quote }}
+          key: {{ .key | quote }}
+          netboxFilter: {{ .netboxFilter | quote }}
+          required: {{ .required }}
+        {{- end }}
+    nodeTypes:
+      physical:
+        enabled: {{ .Values.nodeTypes.physical.enabled }}
+        labelSelector: {{ .Values.nodeTypes.physical.labelSelector | quote }}
+      virtual:
+        enabled: {{ .Values.nodeTypes.virtual.enabled }}
+        labelSelector: {{ .Values.nodeTypes.virtual.labelSelector | quote }}
+    server:
+      listenAddr: {{ .Values.server.listenAddr | quote }}

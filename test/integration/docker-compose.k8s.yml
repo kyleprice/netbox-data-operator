@@ -1,0 +1,33 @@
+# Multi-container Kubernetes test cluster (controller only; workers join via test harness).
+# See k8s_cluster_test.go for worker bootstrap.
+networks:
+  k8s:
+    name: netbox-sync-k8s
+
+services:
+  k8s-controller:
+    image: ${K0S_IMAGE:-docker.io/k0sproject/k0s:v1.32.4-k0s.0}
+    container_name: netbox-sync-k8s-controller
+    hostname: k8s-controller
+    networks:
+      - k8s
+    privileged: true
+    ports:
+      - "127.0.0.1:6443:6443"
+    tmpfs:
+      - /run
+    volumes:
+      - k8s-controller-data:/var/lib/k0s
+    command:
+      - k0s
+      - controller
+    healthcheck:
+      # API must be up before workers join; do not require nodes to exist yet.
+      test: ["CMD-SHELL", "k0s kubectl version --request-timeout=5s >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 90s
+
+volumes:
+  k8s-controller-data:

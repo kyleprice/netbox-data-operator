@@ -1,0 +1,64 @@
+replicaCount: 1
+
+image:
+  repository: netbox-data-operator
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  name: ""
+
+rbac:
+  create: true
+
+netbox:
+  url: ""
+  token: ""
+  existingSecret: ""
+  existingSecretKey: token
+  insecureSkipTLSVerify: false
+
+sync:
+  interval: 5m
+
+cluster:
+  nameOverride: ""
+  # When set, every node must carry this label with the same value (NetBox cluster name).
+  # Falls back to kube-system UID naming if unset, missing on any node, or values disagree.
+  nameFromNodeLabel: ""
+  expectedUID: ""
+  type: ""
+  group: ""
+  scope: ""
+  description: ""
+
+deviceLookup:
+  match: all
+  fields:
+    - source: label
+      key: netbox-sync/serial
+      netboxFilter: serial
+      required: true
+
+nodeTypes:
+  physical:
+    enabled: true
+    labelSelector: netbox-sync/role=physical
+  virtual:
+    enabled: false
+    labelSelector: ""
+
+server:
+  listenAddr: ":8080"
+
+resources: {}
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
